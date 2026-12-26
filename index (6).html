@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <title>مطعم نايس | إدارة المنيو</title>
+
+  <!-- خط Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- طبقة الخلفية (الصورة + التعتيم) تُرسم من style.css -->
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <!-- ===================== شاشة تسجيل الدخول ===================== -->
+  <section id="login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass login-card pop">
+      <div class="text-center mb-6">
+        <div class="neon-logo">NICE</div>
+        <p class="neon-sub">مطعم نايس</p>
+        <p class="muted text-sm mt-2">دخول الموظفين · إدارة المنيو</p>
+      </div>
+
+      <label class="lbl" for="pw">كلمة السر</label>
+      <div class="relative">
+        <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password" class="field ps-14">
+        <button id="pwToggle" type="button" aria-label="إظهار كلمة السر" class="pw-eye">👁</button>
+      </div>
+
+      <p id="loginErr" class="bad-text text-sm min-h-[24px] mt-2"></p>
+
+      <button id="loginBtn" class="btn btn-green w-full">دخول</button>
+      <button id="demoBtn" class="btn btn-ghost w-full mt-3">معاينة الواجهة (وضع تجريبي)</button>
+    </div>
+  </section>
+
+  <!-- ===================== لوحة التحكم ===================== -->
+  <section id="app" class="hidden">
+
+    <!-- الشريط العلوي (زجاجي، مضغوط على الموبايل) -->
+    <header class="glass app-header">
+      <div class="wrap flex items-center justify-between gap-2 py-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="brand-mark">NICE</span>
+          <h1 class="font-extrabold text-base sm:text-lg truncate">إدارة المنيو</h1>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div id="status" class="status-pill" title="حالة الاتصال">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText">...</span>
+          </div>
+          <button id="themeBtn" class="icon-btn" aria-label="تبديل الوضع الليلي">🌙</button>
+          <button id="logoutBtn" class="btn btn-ghost btn-sm">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap py-5">
+
+      <!-- التبويبات (مؤشر منزلق) -->
+      <div id="tabs" class="tabs glass" data-active="menu">
+        <i class="tab-ind"></i>
+        <button id="tabMenu"   class="tab tab-active">🍽 الأصناف</button>
+        <button id="tabReport" class="tab">📊 التقارير</button>
+        <button id="tabSettings" class="tab">⚙️ الإعدادات</button>
+      </div>
+
+      <!-- ========== عرض الأصناف ========== -->
+      <div id="viewMenu" class="view">
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <input id="search" type="search" placeholder="🔍 ابحث باسم الصنف..." class="field flex-1">
+          <button id="addBtn" class="btn btn-green sm:w-auto w-full whitespace-nowrap">+ صنف جديد</button>
+        </div>
+
+        <div id="filters" class="flex flex-wrap gap-2 mb-5">
+          <button data-filter="all" class="chip chip-active">الكل <span id="cAll" class="chip-n">0</span></button>
+          <button data-filter="on"  class="chip">المتوفر فقط <span id="cOn"  class="chip-n">0</span></button>
+          <button data-filter="off" class="chip">غير المتوفر <span id="cOff" class="chip-n">0</span></button>
+        </div>
+
+        <div id="grid" class="menu-grid"></div>
+        <p id="empty" class="hidden text-center muted py-16 text-lg">لا توجد أصناف مطابقة</p>
+      </div>
+
+      <!-- ========== عرض التقارير ========== -->
+      <div id="viewReport" class="view hidden">
+        <div class="flex flex-wrap gap-2 mb-5" id="periods">
+          <button data-days="1"  class="chip chip-active">اليوم</button>
+          <button data-days="7"  class="chip">آخر 7 أيام</button>
+          <button data-days="30" class="chip">آخر 30 يوم</button>
+          <button id="refreshReport" class="chip ms-auto">🔄 تحديث</button>
+        </div>
+
+        <div class="kpi-grid mb-5">
+          <div class="glass kpi"><div class="kpi-l">عدد الطلبات</div><div id="kOrders" class="kpi-v">0</div></div>
+          <div class="glass kpi"><div class="kpi-l">المبيعات</div><div id="kSales"  class="kpi-v ok-text">0</div></div>
+          <div class="glass kpi"><div class="kpi-l">متوسط الطلب</div><div id="kAvg"   class="kpi-v">0</div></div>
+          <div class="glass kpi"><div class="kpi-l">طلبات ملغية</div><div id="kCancel" class="kpi-v bad-text">0</div></div>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="glass card">
+            <h3 class="text-lg font-extrabold mb-3">🏆 أكثر الأصناف مبيعاً</h3>
+            <div id="topList" class="flex flex-col gap-3"></div>
+          </div>
+          <div class="glass card">
+            <h3 class="text-lg font-extrabold mb-3">🧾 آخر الطلبات</h3>
+            <div id="recentList" class="flex flex-col"></div>
+          </div>
+        </div>
+        <p class="muted text-xs mt-4">المبيعات تُحسب من الطلبات غير الملغية.</p>
+      </div>
+
+      <!-- ========== عرض الإعدادات ========== -->
+      <div id="viewSettings" class="view hidden">
+
+        <div class="glass card mb-4">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <h3 class="text-lg font-extrabold">🕒 ساعات العمل</h3>
+            <button id="saveHours" class="btn btn-green btn-sm">حفظ الدوام</button>
+          </div>
+          <p class="muted text-xs mb-2">فعّل اليوم وحدّد وقت الفتح والإغلاق. أيام الإغلاق اتركها مطفأة.</p>
+          <div id="hoursList"></div>
+        </div>
+
+        <div class="glass card">
+          <h3 class="text-lg font-extrabold mb-1">🛵 مناطق التوصيل</h3>
+          <p class="muted text-xs mb-3">عدّل الرسوم والحد الأدنى للطلب، أو أوقف المنطقة مؤقتاً.</p>
+          <div id="zonesList" class="zones-grid"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================== نافذة إضافة / تعديل صنف ===================== -->
+  <div id="modal" class="overlay hidden">
+    <div class="glass modal-box pop">
+      <h2 id="modalTitle" class="text-xl font-extrabold mb-4">إضافة صنف</h2>
+
+      <label class="lbl" for="fName">الاسم</label>
+      <input id="fName" class="field mb-3" placeholder="مثال: برجر دجاج">
+
+      <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="lbl" for="fPrice">السعر</label>
+          <input id="fPrice" type="number" step="0.01" min="0" class="field" placeholder="0">
+        </div>
+        <div>
+          <label class="lbl" for="fCat">التصنيف</label>
+          <input id="fCat" list="catList" class="field" placeholder="مثال: سندويشات">
+          <datalist id="catList"></datalist>
+        </div>
+      </div>
+
+      <label class="lbl" for="fDesc">الوصف (اختياري)</label>
+      <input id="fDesc" class="field mb-5" placeholder="مكونات الصنف...">
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="saveBtn"   class="btn btn-green">حفظ الصنف</button>
+        <button id="cancelBtn" class="btn btn-ghost">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== نافذة تأكيد الحذف ===================== -->
+  <div id="confirm" class="overlay hidden">
+    <div class="glass modal-box pop text-center" style="max-width:24rem">
+      <div class="text-4xl mb-2">🗑</div>
+      <h3 class="text-lg font-extrabold mb-1">حذف الصنف؟</h3>
+      <p id="confirmName" class="muted mb-5"></p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="confirmYes" class="btn btn-red">نعم، احذف</button>
+        <button id="confirmNo"  class="btn btn-ghost">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الإشعارات -->
+  <div id="toasts" class="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
